@@ -3,27 +3,28 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
 exports.registerUser = async (data) => {
-  const { name, phone, password } = data;
+  const { name, email, phone, password, role } = data;
 
-  // check existing user
-  const existing = await User.findOne({ phone });
+  const query = email ? { $or: [{ phone }, { email: email.toLowerCase() }] } : { phone };
+  const existing = await User.findOne(query);
   if (existing) throw new Error("User already exists");
 
-  // hash password
   const hashed = await bcrypt.hash(password, 10);
 
-  // create user
   const user = await User.create({
     name,
+    ...(email && { email: email.toLowerCase() }),
     phone,
     password: hashed,
+    role: role || "customer",
   });
 
   return user;
 };
 
-exports.loginUser = async (phone, password) => {
-  const user = await User.findOne({ phone });
+exports.loginUser = async ({ email, phone, password }) => {
+  const query = email ? { email: email.toLowerCase() } : { phone };
+  const user = await User.findOne(query);
   if (!user) throw new Error("User not found");
 
   const isMatch = await bcrypt.compare(password, user.password);

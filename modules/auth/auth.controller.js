@@ -11,8 +11,7 @@ exports.register = async (req, res) => {
 
 exports.login = async (req, res) => {
   try {
-    const { phone, password } = req.body;
-    const data = await authService.loginUser(phone, password);
+    const data = await authService.loginUser(req.body);
     res.json(data);
   } catch (err) {
     res.status(400).json({ message: err.message });
