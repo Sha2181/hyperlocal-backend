@@ -1,15 +1,13 @@
-const orderService = require("./order.service");
+const ordersService = require("./order.service");
 
 exports.createOrder = async (req, res) => {
   try {
-    const order = await orderService.createOrder(
-      req.body,
-      req.user.id
-    );
+    const userId = req.user ? req.user.id || req.user._id : null;
+    const order = await ordersService.createOrder(req.body, userId);
 
     res.status(201).json(order);
   } catch (error) {
-    res.status(500).json({
+    res.status(400).json({
       message: error.message,
     });
   }
@@ -17,7 +15,7 @@ exports.createOrder = async (req, res) => {
 
 exports.getAllOrders = async (req, res) => {
   try {
-    const orders = await orderService.getAllOrders();
+    const orders = await ordersService.getAllOrders();
 
     res.json(orders);
   } catch (error) {
@@ -29,11 +27,26 @@ exports.getAllOrders = async (req, res) => {
 
 exports.getOrderById = async (req, res) => {
   try {
-    const order = await orderService.getOrderById(req.params.id);
+    const order = await ordersService.getOrderById(req.params.id);
 
     res.json(order);
   } catch (error) {
-    res.status(500).json({
+    res.status(404).json({
+      message: error.message,
+    });
+  }
+};
+
+exports.updateOrderStatus = async (req, res) => {
+  try {
+    const order = await ordersService.updateOrderStatus(
+      req.params.id,
+      req.body.orderStatus
+    );
+
+    res.json(order);
+  } catch (error) {
+    res.status(400).json({
       message: error.message,
     });
   }
