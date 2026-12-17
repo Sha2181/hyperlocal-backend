@@ -3,9 +3,13 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
 exports.registerUser = async (data) => {
-  const { name, email, phone, password, role } = data;
+  const { name, email, phone, password } = data;
 
-  const query = email ? { $or: [{ phone }, { email: email.toLowerCase() }] } : { phone };
+  const normalizedEmail = email ? email.toLowerCase().trim() : null;
+  const query = normalizedEmail
+    ? { $or: [{ phone }, { email: normalizedEmail }] }
+    : { phone };
+
   const existing = await User.findOne(query);
   if (existing) throw new Error("User already exists");
 
@@ -13,17 +17,22 @@ exports.registerUser = async (data) => {
 
   const user = await User.create({
     name,
-    ...(email && { email: email.toLowerCase() }),
+    ...(normalizedEmail && { email: normalizedEmail }),
     phone,
     password: hashed,
-    role: role || "customer",
+    role: "customer", // Never trust role from public registration
   });
 
-  return user;
+  const userObj = user.toObject();
+  delete userObj.password;
+  return userObj;
 };
 
 exports.loginUser = async ({ email, phone, password }) => {
-  const query = email ? { email: email.toLowerCase() } : { phone };
+  const query = email
+    ? { email: email.toLowerCase().trim() }
+    : { phone };
+
   const user = await User.findOne(query);
   if (!user) throw new Error("User not found");
 
@@ -36,5 +45,7 @@ exports.loginUser = async ({ email, phone, password }) => {
     { expiresIn: "7d" }
   );
 
-  return { user, token };
+  const userObj = user.toObject();
+  delete userObj.password;
+  return { user: userObj, token };
 };
