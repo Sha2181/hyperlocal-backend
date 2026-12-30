@@ -68,5 +68,17 @@ app.get("/api/customers", async (req, res) => {
 app.get("/", (req, res) => {
   res.json({ status: "OK", message: "Hyperlocal Laundry API is running" });
 });
+// Delete a customer by ID
+app.delete("/api/customers/:id", async (req, res) => {
+  try {
+    const deleted = await User.findByIdAndDelete(req.params.id);
+    if (!deleted) {
+      return res.status(404).json({ message: "Customer not found" });
+    }
+    res.json({ message: "Customer deleted successfully", id: req.params.id });
+  } catch (err) {
+    res.status(500).json({ message: "Failed to delete customer", error: err.message });
+  }
+});
 
 module.exports = app;
