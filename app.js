@@ -3,6 +3,7 @@ const cors = require("cors");
 const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
 const connectDB = require("./config/db");
+const User = require("./modules/user/user.model");
 
 const app = express();
 
@@ -47,5 +48,25 @@ app.use("/api/dashboard", require("./modules/dashboard/dashboard.routes"));
 app.use("/api/payments", require("./modules/payment/payment.routes"));
 app.use("/api/cities", require("./modules/city/city.routes"));
 app.use("/api/reports", require("./modules/report/report.routes"));
+
+// Get all registered customers (excludes passwords)
+app.get("/api/customers", async (req, res) => {
+  try {
+    const customers = await User.find({
+      role: { $in: ["customer", "user"] },
+    })
+      .select("-password")
+      .sort({ createdAt: -1 });
+
+    res.json(customers);
+  } catch (err) {
+    res.status(500).json({ message: "Failed to fetch customers", error: err.message });
+  }
+});
+
+// Root health check
+app.get("/", (req, res) => {
+  res.json({ status: "OK", message: "Hyperlocal Laundry API is running" });
+});
 
 module.exports = app;
