@@ -20,6 +20,8 @@ app.use(
   cors({
     origin: [
       "https://admin-dashboard-coral-eta.vercel.app",
+      "https://customer-app-bice-three.vercel.app",
+      "https://venderapp.vercel.app",
       "http://localhost:3000",
       "http://localhost:5173",
     ],
@@ -64,10 +66,6 @@ app.get("/api/customers", async (req, res) => {
   }
 });
 
-// Root health check
-app.get("/", (req, res) => {
-  res.json({ status: "OK", message: "Hyperlocal Laundry API is running" });
-});
 // Delete a customer by ID
 app.delete("/api/customers/:id", async (req, res) => {
   try {
@@ -79,6 +77,11 @@ app.delete("/api/customers/:id", async (req, res) => {
   } catch (err) {
     res.status(500).json({ message: "Failed to delete customer", error: err.message });
   }
+});
+
+// Root health check
+app.get("/", (req, res) => {
+  res.json({ status: "OK", message: "Hyperlocal Laundry API is running" });
 });
 
 module.exports = app;
